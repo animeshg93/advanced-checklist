@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A beautiful and intuitive to-do list application">
+    <meta name="theme-color" content="#a8956a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Tasks">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232d3436' width='192' height='192'/><circle cx='96' cy='96' r='80' fill='%23a8956a'/><path d='M70 95 l20 20 l40 -45' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232d3436' width='192' height='192'/><circle cx='96' cy='96' r='80' fill='%23a8956a'/><path d='M70 95 l20 20 l40 -45' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <title>Mindful To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #2d3436;
+            --card-bg: #3d4451;
+            --accent-warm: #a8956a;
+            --accent-gold: #8b7d5e;
+            --text-dark: #e8e8e8;
+            --text-light: #a8a8a8;
+            --success-color: #6fa89b;
+            --danger-color: #9b7676;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2d3436 0%, #3d4451 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .task-counter {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 8px 16px;
+            background: var(--accent-gold);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: var(--card-bg);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: var(--text-dark);
+            transition: var(--transition);
+            box-shadow: var(--shadow-light);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-warm);
+            box-shadow: var(--shadow-medium);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-light);
+        }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add {
+            background: var(--accent-warm);
+            color: white;
+            box-shadow: var(--shadow-light);
+        }
+
+        .btn-add:hover {
+            background: #c69563;
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: slideUp 0.6s ease-out 0.2s both;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .task-item:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateX(4px);
+        }
+
+        .task-item.completed {
+            background: #2d3436;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            min-height: 24px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: var(--success-color);
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 15px;
+            color: var(--text-dark);
+            word-break: break-word;
+            transition: var(--transition);
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .task-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+
+        .task-item.edit-mode {
+            background: #464f5c;
+        }
+
+        .task-item.edit-mode .task-text {
+            display: none;
+        }
+
+        .task-item.edit-mode .btn-edit {
+            display: none;
+        }
+
+        .task-edit-input {
+            flex: 1;
+            padding: 8px 12px;
+            margin: 0 8px;
+            border: 2px solid var(--accent-warm);
+            border-radius: 8px;
+            background: #2d3436;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .task-edit-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(168, 149, 106, 0.2);
+        }
+
+        .btn-save {
+            background: var(--success-color);
+            color: white;
+            padding: 6px 10px;
+            margin: 0 4px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-save:hover {
+            background: #5e9890;
+        }
+
+        .btn-cancel-edit {
+            background: transparent;
+            color: var(--text-light);
+            padding: 6px 10px;
+            margin: 0 4px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-cancel-edit:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .task-item.dragging-over {
+            border-top: 2px solid var(--accent-warm);
+        }
+
+        .btn-delete {
+            background: transparent;
+            color: var(--danger-color);
+            padding: 6px 10px;
+            margin: 0;
+            font-size: 16px;
+            border-radius: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-delete:hover {
+            background: rgba(201, 168, 168, 0.1);
+        }
+
+        .btn-delete:active {
+            transform: scale(0.95);
+        }
+
+        .btn-edit {
+            background: transparent;
+            color: var(--accent-warm);
+            padding: 6px 10px;
+            margin: 0 4px 0 0;
+            font-size: 16px;
+            border-radius: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-edit:hover {
+            background: rgba(168, 149, 106, 0.1);
+        }
+
+        .btn-edit:active {
+            transform: scale(0.95);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-subtext {
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 32px;
+            animation: slideUp 0.6s ease-out 0.3s both;
+        }
+
+        .btn-clear {
+            flex: 1;
+            background: var(--danger-color);
+            color: white;
+            box-shadow: var(--shadow-light);
+        }
+
+        .btn-clear:hover {
+            background: #b89898;
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        .btn-clear:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: var(--shadow-medium);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: var(--text-dark);
+        }
+
+        .modal-text {
+            color: var(--text-light);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-confirm {
+            background: var(--accent-warm);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #c69563;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: var(--text-dark);
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+
+        .task-count-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--accent-gold);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-left: 8px;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0 12px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            .input-section {
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 24px;
+            }
+
+            input[type="text"] {
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+
+            .btn-add {
+                width: 100%;
+                padding: 12px 20px;
+            }
+
+            .task-item {
+                padding: 12px 14px;
+                gap: 10px;
+            }
+
+            .task-text {
+                font-size: 14px;
+            }
+
+            .btn-edit, .btn-delete {
+                padding: 6px 8px;
+                font-size: 14px;
+            }
+
+            .btn-save, .btn-cancel-edit {
+                padding: 6px 8px;
+                font-size: 14px;
+            }
+
+            .task-edit-input {
+                padding: 8px 10px;
+                font-size: 14px;
+                margin: 0 4px;
+            }
+
+            .footer-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn-clear {
+                width: 100%;
+            }
+
+            .modal-content {
+                margin: 20px;
+                padding: 24px;
+            }
+
+            .modal-title {
+                font-size: 20px;
+            }
+
+            .modal-text {
+                font-size: 14px;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .modal-actions button {
+                width: 100%;
+            }
+
+            .task-counter {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            body {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+            }
+
+            input[type="text"] {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .btn-add {
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+
+            .task-text {
+                font-size: 13px;
+            }
+
+            .btn-edit, .btn-delete {
+                padding: 4px 6px;
+                font-size: 12px;
+            }
+
+            .task-edit-input {
+                padding: 6px 8px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tasks</h1>
+            <p class="subtitle">Stay organized</p>
+            <div class="task-counter">
+                <span id="taskCount">0</span>
+                <span> of 15 tasks</span>
+            </div>
+        </header>
+
+        <div class="input-section">
+            <input
+                type="text"
+                id="taskInput"
+                placeholder="Add a new task..."
+                autocomplete="off"
+            />
+            <button class="btn-add" id="addBtn">Add</button>
+        </div>
+
+        <div id="taskList" class="task-list"></div>
+
+        <div id="emptyState" class="empty-state">
+            <div class="empty-state-icon">✓</div>
+            <p class="empty-state-text">No tasks yet</p>
+            <p class="empty-state-subtext">Add one to get started</p>
+        </div>
+
+        <div class="footer-actions">
+            <button class="btn-clear" id="clearBtn" disabled>Clear All</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Task Limit Reached</h2>
+            <p class="modal-text">
+                You've reached the maximum of 15 tasks. Adding a new task will remove your oldest one. Continue?
+            </p>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelBtn">Cancel</button>
+                <button class="btn-confirm" id="confirmBtn">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+        const taskCounter = document.getElementById('taskCount');
+        const modal = document.getElementById('modal');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        let tasks = [];
+        let pendingTask = null;
+        const MAX_TASKS = 15;
+        const LIST_ID = "default"; // Can be changed later for multiple lists
+
+        // Load tasks from API
+        async function loadTasks() {
+            try {
+                // First time initialization - create tables if needed
+                try {
+                    await fetch('/api/init', { method: 'GET' });
+                } catch (e) {
+                    console.log("Init call (non-critical):", e);
+                }
+
+                const response = await fetch(`/api/tasks?listId=${LIST_ID}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                tasks = await response.json();
+                renderTasks();
+            } catch (error) {
+                console.error("Error loading tasks:", error);
+                // Fallback to empty array if API fails
+                tasks = [];
+                renderTasks();
+            }
+        }
+
+        // Save tasks to API
+        async function saveTasks() {
+            // Tasks are saved individually via API calls
+            // No need for bulk save
+        }
+
+        // Render all tasks (sort completed to bottom)
+        function renderTasks() {
+            taskList.innerHTML = '';
+
+            // Sort tasks: uncompleted first, then completed
+            const sortedTasks = [
+                ...tasks.filter(t => !t.completed),
+                ...tasks.filter(t => t.completed)
+            ];
+
+            if (tasks.length === 0) {
+                emptyState.style.display = 'block';
+                clearBtn.disabled = true;
+            } else {
+                emptyState.style.display = 'none';
+                clearBtn.disabled = false;
+
+                sortedTasks.forEach((task, displayIndex) => {
+                    const actualIndex = tasks.indexOf(task);
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                    taskItem.draggable = true;
+                    taskItem.dataset.index = actualIndex;
+
+                    taskItem.innerHTML = `
+                        <input
+                            type="checkbox"
+                            class="checkbox"
+                            ${task.completed ? 'checked' : ''}
+                            data-index="${actualIndex}"
+                        />
+                        <span class="task-text">${escapeHtml(task.text)}</span>
+                        ${task.completed ? '' : `<button class="btn-edit" data-index="${actualIndex}" title="Edit task">✎</button>`}
+                        <button class="btn-delete" data-index="${actualIndex}" title="Delete task">🗑</button>
+                    `;
+
+                    // Add event listeners
+                    const checkbox = taskItem.querySelector('.checkbox');
+                    checkbox.addEventListener('change', () => toggleTaskViaCheckbox(actualIndex));
+
+                    const editBtn = taskItem.querySelector('.btn-edit');
+                    if (editBtn) {
+                        editBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (!task.completed) {
+                                enableEditMode(taskItem, actualIndex);
+                            }
+                        });
+                    }
+
+                    const deleteBtn = taskItem.querySelector('.btn-delete');
+                    deleteBtn.addEventListener('click', () => deleteTask(actualIndex));
+
+                    // Click anywhere on task (except delete, edit, checkbox, and edit controls) to toggle checked state
+                    taskItem.addEventListener('click', (e) => {
+                        if (!e.target.closest('.btn-delete') && !e.target.closest('.btn-edit') && !e.target.closest('.checkbox') && !e.target.closest('.task-edit-input') && !e.target.closest('.btn-save') && !e.target.closest('.btn-cancel-edit')) {
+                            toggleTask(actualIndex);
+                        }
+                    });
+
+                    // Drag and drop
+                    taskItem.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', actualIndex);
+                        taskItem.classList.add('dragging');
+                    });
+
+                    taskItem.addEventListener('dragend', () => {
+                        taskItem.classList.remove('dragging');
+                        document.querySelectorAll('.task-item').forEach(item => {
+                            item.classList.remove('dragging-over');
+                        });
+                    });
+
+                    taskItem.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        if (!taskItem.classList.contains('dragging')) {
+                            taskItem.classList.add('dragging-over');
+                        }
+                    });
+
+                    taskItem.addEventListener('dragleave', () => {
+                        taskItem.classList.remove('dragging-over');
+                    });
+
+                    taskItem.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        const fromIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                        const toIndex = actualIndex;
+                        if (fromIndex !== toIndex) {
+                            reorderTasks(fromIndex, toIndex);
+                        }
+                        taskItem.classList.remove('dragging-over');
+                    });
+
+                    taskList.appendChild(taskItem);
+                });
+            }
+
+            updateTaskCounter();
+        }
+
+        // Enable edit mode for a task
+        function enableEditMode(taskItem, index) {
+            const task = tasks[index];
+            const taskText = taskItem.querySelector('.task-text');
+            
+            taskItem.classList.add('edit-mode');
+            
+            const editInput = document.createElement('input');
+            editInput.type = 'text';
+            editInput.className = 'task-edit-input';
+            editInput.value = task.text;
+            editInput.maxLength = 100;
+            
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'btn-save';
+            saveBtn.textContent = '✓';
+            saveBtn.title = 'Save';
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = 'btn-cancel-edit';
+            cancelBtn.textContent = '✕';
+            cancelBtn.title = 'Cancel';
+            
+            // Insert edit controls - input first, then icons after
+            const deleteBtn = taskItem.querySelector('.btn-delete');
+            taskItem.insertBefore(editInput, deleteBtn);
+            taskItem.insertBefore(saveBtn, deleteBtn);
+            taskItem.insertBefore(cancelBtn, deleteBtn);
+            
+            editInput.focus();
+            editInput.select();
+            
+            async function saveEdit() {
+                const newText = editInput.value.trim();
+                if (newText && newText !== task.text) {
+                    try {
+                        const response = await fetch('/api/tasks/update', {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                id: task.id,
+                                text: newText,
+                                listId: LIST_ID
+                            })
+                        });
+
+                        if (!response.ok) throw new Error('Failed to update task');
+
+                        task.text = newText;
+                    } catch (error) {
+                        console.error('Error updating task:', error);
+                        alert('Failed to update task');
+                        return;
+                    }
+                }
+                taskItem.classList.remove('edit-mode');
+                // Update just the task text without re-rendering
+                const taskText = taskItem.querySelector('.task-text');
+                if (taskText) {
+                    taskText.textContent = task.text;
+                }
+                // Recreate edit controls removal
+                editInput.remove();
+                saveBtn.remove();
+                cancelBtn.remove();
+                const editBtn = taskItem.querySelector('.btn-edit');
+                if (editBtn) {
+                    editBtn.style.display = 'flex';
+                }
+            }
+            
+            function cancelEdit() {
+                taskItem.classList.remove('edit-mode');
+                // Just remove edit controls without re-rendering
+                editInput.remove();
+                saveBtn.remove();
+                cancelBtn.remove();
+                const editBtn = taskItem.querySelector('.btn-edit');
+                if (editBtn) {
+                    editBtn.style.display = 'flex';
+                }
+            }
+            
+            saveBtn.addEventListener('click', saveEdit);
+            cancelBtn.addEventListener('click', cancelEdit);
+            editInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') saveEdit();
+            });
+            editInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') cancelEdit();
+            });
+        }
+
+        // Reorder tasks by dragging
+        function reorderTasks(fromIndex, toIndex) {
+            const [movedTask] = tasks.splice(fromIndex, 1);
+            tasks.splice(toIndex, 0, movedTask);
+            renderTasks();
+            // Note: Drag-and-drop reordering is handled client-side only
+            // For persistent ordering, you would need to add an order column to the database
+        }
+
+        // Update task counter
+        function updateTaskCounter() {
+            taskCounter.textContent = tasks.length;
+        }
+
+        // Add a new task
+        async function addTask() {
+            const text = taskInput.value.trim();
+
+            if (!text) return;
+
+            // Check if we're at the limit
+            if (tasks.length >= MAX_TASKS) {
+                pendingTask = text;
+                modal.classList.add('active');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tasks/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text, listId: LIST_ID })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.details || errorData.error || 'Failed to add task');
+                }
+
+                const newTask = await response.json();
+                tasks.push({
+                    id: newTask.id,
+                    text: newTask.text,
+                    completed: newTask.completed,
+                    created_at: newTask.created_at
+                });
+
+                renderTasks();
+                taskInput.value = '';
+                taskInput.focus();
+            } catch (error) {
+                console.error('Error adding task:', error);
+                alert('Failed to add task: ' + error.message);
+            }
+        }
+
+        // Confirm adding task when at limit
+        async function confirmAddTask() {
+            if (pendingTask) {
+                try {
+                    // Remove oldest task
+                    if (tasks.length > 0) {
+                        const oldestTask = tasks[0];
+                        await fetch('/api/tasks/delete', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: oldestTask.id, listId: LIST_ID })
+                        });
+                        tasks.shift();
+                    }
+
+                    // Add new task
+                    const response = await fetch('/api/tasks/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: pendingTask, listId: LIST_ID })
+                    });
+
+                    if (!response.ok) throw new Error('Failed to add task');
+
+                    const newTask = await response.json();
+                    tasks.push({
+                        id: newTask.id,
+                        text: newTask.text,
+                        completed: newTask.completed,
+                        created_at: newTask.created_at
+                    });
+
+                    renderTasks();
+                    taskInput.value = '';
+                    taskInput.focus();
+                    pendingTask = null;
+                    modal.classList.remove('active');
+                } catch (error) {
+                    console.error('Error adding task:', error);
+                    alert('Failed to add task');
+                }
+            }
+        }
+
+        // Cancel adding task
+        function cancelAddTask() {
+            pendingTask = null;
+            modal.classList.remove('active');
+            taskInput.focus();
+        }
+
+        // Toggle task completion
+        async function toggleTask(index) {
+            const task = tasks[index];
+            try {
+                const response = await fetch('/api/tasks/update', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: task.id,
+                        completed: !task.completed,
+                        listId: LIST_ID
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to update task');
+
+                task.completed = !task.completed;
+                renderTasks();
+            } catch (error) {
+                console.error('Error updating task:', error);
+                alert('Failed to update task');
+            }
+        }
+
+        // Toggle task via checkbox (prevents full re-render)
+        async function toggleTaskViaCheckbox(index) {
+            const task = tasks[index];
+            try {
+                const response = await fetch('/api/tasks/update', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: task.id,
+                        completed: !task.completed,
+                        listId: LIST_ID
+                    })
+                });
+
+                if (!response.ok) throw new Error('Failed to update task');
+
+                task.completed = !task.completed;
+
+                // Update just this task item
+                const taskItem = document.querySelector(`[data-index="${index}"]`);
+                if (taskItem) {
+                    taskItem.classList.toggle('completed');
+                    const editBtn = taskItem.querySelector('.btn-edit');
+                    if (editBtn) {
+                        if (task.completed) {
+                            editBtn.style.display = 'none';
+                        } else {
+                            editBtn.style.display = 'flex';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating task:', error);
+                alert('Failed to update task');
+            }
+        }
+
+        // Delete a specific task
+        async function deleteTask(index) {
+            const task = tasks[index];
+            try {
+                const response = await fetch('/api/tasks/delete', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: task.id, listId: LIST_ID })
+                });
+
+                if (!response.ok) throw new Error('Failed to delete task');
+
+                tasks.splice(index, 1);
+                renderTasks();
+            } catch (error) {
+                console.error('Error deleting task:', error);
+                alert('Failed to delete task');
+            }
+        }
+
+        // Clear all tasks
+        async function clearAllTasks() {
+            const confirmed = confirm('Are you sure you want to delete all tasks?');
+            if (confirmed) {
+                try {
+                    // Delete all tasks one by one
+                    for (const task of tasks) {
+                        await fetch('/api/tasks/delete', {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: task.id, listId: LIST_ID })
+                        });
+                    }
+                    tasks = [];
+                    renderTasks();
+                    taskInput.focus();
+                } catch (error) {
+                    console.error('Error clearing tasks:', error);
+                    alert('Failed to clear tasks');
+                }
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        addBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+        clearBtn.addEventListener('click', clearAllTasks);
+        confirmBtn.addEventListener('click', confirmAddTask);
+        cancelBtn.addEventListener('click', cancelAddTask);
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                cancelAddTask();
+            }
+        });
+
+        // Initialize
+        loadTasks();
+
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(registration => {
+                console.log('Service Worker registered:', registration);
+            }).catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "mindful-todo-pwa",
+  "version": "1.0.0",
+  "description": "A beautiful to-do list PWA with shared multi-user functionality",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "npm run migrate",
+    "migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "@netlify/neon": "^0.1.0"
+  },
+  "devDependencies": {}
+}

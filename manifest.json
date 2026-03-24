@@ -1,0 +1,34 @@
+{
+  "name": "Mindful To-Do List",
+  "short_name": "Tasks",
+  "description": "A beautiful and intuitive to-do list application",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2d3436",
+  "theme_color": "#a8956a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%232d3436' width='192' height='192'/><circle cx='96' cy='96' r='80' fill='%23a8956a'/><path d='M70 95 l20 20 l40 -45' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%232d3436' width='512' height='512'/><circle cx='256' cy='256' r='220' fill='%23a8956a'/><path d='M200 250 l55 55 l110 -120' stroke='white' stroke-width='25' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%232d3436' width='540' height='720'/><text x='270' y='100' font-size='48' text-anchor='middle' fill='%23e8e8e8' font-family='serif' font-weight='bold'>Tasks</text></svg>",
+      "sizes": "540x720",
+      "type": "image/svg+xml",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["productivity"],
+  "screenshots_url": "/icon.svg"
+}
